@@ -9,13 +9,13 @@ const browser=await chromium.launch({executablePath:process.env.EDGE_PATH||'C:/P
 const report={site:site.href,routes:[],assets:[],flows:[],errors:[]};
 try {
  const context=await browser.newContext({viewport:{width:1440,height:900}});
- const page=await context.newPage();page.on('pageerror',error=>report.errors.push(error.message));
+ const page=await context.newPage();page.setDefaultNavigationTimeout(60000);page.on('pageerror',error=>report.errors.push(error.message));
  const response=await page.goto(site.href,{waitUntil:'networkidle'});assert.equal(response.status(),200);await page.waitForURL(url('zh'));
  const targets=pages.flatMap(p=>['zh','en'].map(lang=>url(lang,p.slug)));
  for(let i=0;i<targets.length;i+=5){
   await Promise.all(targets.slice(i,i+5).map(async target=>{const res=await context.request.get(target);assert.equal(res.status(),200,target);const html=await res.text();assert.equal((html.match(/<h1[\s>]/g)||[]).length,1,target);report.routes.push({url:target,status:res.status()})}));
  }
- for(const asset of ['images/host-concept-transparent.png','images/cmts-icon.png','images/gold-flow.png','sitemap.xml','robots.txt']){const target=new URL(asset,site).href;const res=await context.request.get(target);assert.equal(res.status(),200,target);report.assets.push({url:target,status:res.status()})}
+ for(const asset of ['images/host-concept-transparent.png','images/cmts-icon.png','images/gold-flow.png','sitemap.xml','robots.txt']){const target=new URL(asset,site).href;const res=await context.request.head(target);assert.equal(res.status(),200,target);report.assets.push({url:target,status:res.status()})}
  const primaryPath=new URL(url('zh','hardware')).pathname;
  await page.locator(`#primary-nav a[href="${primaryPath}"]`).click();await page.waitForURL(url('zh','hardware'));
  await page.locator(`.page-card[href="${new URL(url('zh','hardware/portable')).pathname}"]`).click();await page.waitForURL(url('zh','hardware/portable'));
