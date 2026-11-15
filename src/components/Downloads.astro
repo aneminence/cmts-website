@@ -1,0 +1,54 @@
+---
+import {releases,tr,T} from '../data/site';
+import Icon from './Icon.astro';
+const {lang='zh'}=Astro.props;const l=(zh,en)=>tr(T(zh,en),lang);
+---
+<section class="container downloads-content" data-downloads data-lang={lang}>
+ <div class="release-toolbar"><p><span class="live-dot"></span>{l('自动同步 GitHub 最新可下载版本，包含预览版。','Automatically follows the latest downloadable GitHub releases, including previews.')}</p><button type="button" class="text-link refresh-releases">{l('刷新版本','Refresh releases')}<Icon name="arrow" size={16}/></button></div>
+ <div class="download-grid">{releases.map((r,i)=><article class="download-card" data-platform={i===0?'windows':'android'}>
+  <Icon name={i===0?'desktop':'phone'} size={34}/><p class="eyebrow">{r.platform}</p><h2>{r.name}</h2>
+  <div class="release-version"><strong data-release-version>v{r.version}</strong><span data-release-kind>{tr(r.kind,lang)}</span></div>
+  <p>{i===0?l('完整解压便携包后运行。地图功能需要 Microsoft Edge WebView2 Runtime；具体运行要求以对应版本发布说明为准。','Extract the complete portable package to run. Maps require Microsoft Edge WebView2 Runtime; refer to the release notes for version-specific requirements.'):l('安装 APK，并按使用场景授予所需权限。长期记录前检查电池优化，具体系统要求以对应版本发布说明为准。','Install the APK and grant the permissions your workflow needs. Check battery optimization before extended recording; see release notes for version-specific requirements.')}</p>
+  <div class="release-meta"><span data-release-size>{r.size}</span><time data-release-date datetime="2026-11-13">2026.11.13</time></div>
+  <a class="button" data-release-download href={r.url}>{i===0?l('下载 Windows ZIP','Download Windows ZIP'):l('下载 Android APK','Download Android APK')}<Icon name="download"/></a>
+  <div class="download-links"><a data-release-notes href={r.notes} target="_blank" rel="noreferrer">{l('发布说明','Release notes')} ↗</a><a data-release-checksum href={r.checksum||undefined} hidden={!r.checksum}>SHA-256 ↗</a><a href={`https://github.com/aneminence/${i===0?'Chassis-Master-Test-Suite':'CMTS-Android'}/releases`} target="_blank" rel="noreferrer">{l('所有版本','All releases')} ↗</a></div>
+  <p class="release-sync-status" data-release-status role="status">{l('显示最近确认版本；启用 JavaScript 可自动检查更新。','Showing a previously verified build. Enable JavaScript for automatic updates.')}</p>
+ </article>)}</div>
+ <div class="notice"><Icon name="link"/><div><h3>{l('版本随 GitHub 发布更新。','Updates follow your GitHub releases.')}</h3><p>{l('页面自动更新版本号、日期、大小和安装包链接；本地缓存 5 分钟，也可手动刷新。读取失败时保留最近确认信息并提示状态。版本性质、运行要求与授权条件以对应发布说明为准。','Version, date, size and package links update automatically. Results are cached locally for five minutes, with manual refresh available. If fetching fails, the last known information remains visible with a status message. Release notes define build status, requirements and use terms.')}</p></div></div>
+</section>
+<script>
+ import {CACHE_TTL,fetchRelease,validCachedRelease,releaseLabel} from '../lib/releases';
+ const root=document.querySelector('[data-downloads]') as HTMLElement|null;
+ if(root){
+  const lang=root.dataset.lang||'zh';const zh=lang==='zh';const button=root.querySelector('.refresh-releases') as HTMLButtonElement;
+  const cards=[...root.querySelectorAll('[data-platform]')] as HTMLElement[];
+  const inFlight=new Set<string>();
+  const cacheKey=(platform:string)=>`cmts-release-v1:${platform}`;
+  const read=(platform:string)=>{try{const data=JSON.parse(localStorage.getItem(cacheKey(platform))||'null');return data&&Number.isFinite(data.checkedAt)&&data.checkedAt<=Date.now()+60000&&validCachedRelease(data.release,platform)?data:null}catch{return null}};
+  const paint=(card:HTMLElement,release:any)=>{
+   const platform=card.dataset.platform!;
+   card.querySelector('[data-release-version]')!.textContent=release.tag;
+   card.querySelector('[data-release-kind]')!.textContent=releaseLabel(release,platform,lang);
+   card.querySelector('[data-release-size]')!.textContent=`${(release.size/1000000).toFixed(1)} MB`;
+   const date=card.querySelector('[data-release-date]')!;date.textContent=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date(release.publishedAt)).replaceAll('-','.');date.setAttribute('datetime',release.publishedAt);
+   card.querySelector('[data-release-download]')!.setAttribute('href',release.url);
+   card.querySelector('[data-release-notes]')!.setAttribute('href',release.notes);
+   const checksum=card.querySelector('[data-release-checksum]') as HTMLAnchorElement;checksum.hidden=!release.checksum;if(release.checksum)checksum.href=release.checksum;else checksum.removeAttribute('href');
+  };
+  async function update(card:HTMLElement,force=false){
+   const platform=card.dataset.platform!;if(inFlight.has(platform))return;
+   const status=card.querySelector('[data-release-status]') as HTMLElement;
+   const cached=read(platform);if(cached)paint(card,cached.release);
+   if(!force&&cached&&Date.now()-cached.checkedAt<CACHE_TTL){status.textContent=zh?'已同步 · 使用 5 分钟内的缓存':'Synced · Cached within the last 5 minutes';card.dataset.sync='cached';return;}
+   inFlight.add(platform);card.dataset.sync='loading';status.textContent=zh?'正在检查 GitHub 发布…':'Checking GitHub releases…';
+   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),8000);
+   try{const release=await fetchRelease(platform,{signal:controller.signal});paint(card,release);try{localStorage.setItem(cacheKey(platform),JSON.stringify({checkedAt:Date.now(),release}))}catch{/* Storage is optional. */}card.dataset.sync='fresh';status.textContent=zh?'已同步 GitHub · 最新可下载安装包':'Synced with GitHub · Latest downloadable package';}
+   catch(error){card.dataset.sync='fallback';const reason=error instanceof Error?error.message:'';status.textContent=zh?(reason==='rate-limit'?'GitHub 暂时限流；显示最近确认版本，可稍后重试或查看所有版本。':reason==='no-package'?'未找到新的匹配安装包；显示最近确认版本，请查看所有版本。':'暂时无法检查更新；显示最近确认版本，可重试或查看所有版本。'):(reason==='rate-limit'?'GitHub rate limit reached. Showing the last known build; retry later or view all releases.':reason==='no-package'?'No matching new package found. Showing the last known build; check all releases.':'Could not check for updates. Showing the last known build; retry or view all releases.');}
+   finally{clearTimeout(timer);inFlight.delete(platform)}
+  }
+  async function refresh(force=false){if(button.disabled)return;button.disabled=true;try{await Promise.allSettled(cards.map(card=>update(card,force)))}finally{button.disabled=false}}
+  button.addEventListener('click',()=>refresh(true));refresh();
+  setInterval(()=>{if(document.visibilityState==='visible')refresh()},CACHE_TTL);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+ }
+</script>

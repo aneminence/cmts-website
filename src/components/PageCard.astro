@@ -1,0 +1,12 @@
+---
+import {tr,href,pageName,statusLabels} from '../data/site';
+import Icon from './Icon.astro';
+const {page,lang='zh',index=0} = Astro.props;
+const icon = page.slug.includes('android') || page.slug.includes('portable') ? 'phone' : page.slug.includes('host') || page.slug.includes('expansion') ? 'chip' : page.slug.includes('wireless') ? 'signal' : page.slug.includes('windows') ? 'desktop' : 'chart';
+---
+<a class="page-card" href={href(lang,page.slug)}>
+ <div class="card-top"><Icon name={icon} size={27}/><span class="mono">{String(index+1).padStart(2,'0')}</span></div>
+ <h3>{tr(pageName(page),lang)}</h3>
+ <p>{tr(page.short || page.description,lang)}</p>
+ <div class="card-bottom"><span>{page.status ? tr(statusLabels[page.status],lang) : tr({zh:'探索详情',en:'Explore details'},lang)}</span><Icon name="arrow"/></div>
+</a>

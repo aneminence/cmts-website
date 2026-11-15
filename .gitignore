@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.cache/
+.sites-runtime/
+.env*
+evidence/
+qa/
+ASSETS.md
+DESIGN.md
+*.log

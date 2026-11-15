@@ -1,0 +1,6 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { href } from '../data/site';
+const page={slug:'404',title:{zh:'页面未找到',en:'Page not found'},description:{zh:'返回 CMTS 首页或继续探索软件、硬件和解决方案。',en:'Return to CMTS and explore software, hardware and solutions.'}};
+---
+<Layout page={page} lang="zh" noindex><section class="container not-found"><p class="eyebrow">404 / OFF THE TRACK</p><h1>这一页暂时不在路线中。<br/><small>This page is off the track.</small></h1><p>你可以返回首页，或通过导航与搜索继续探索 CMTS。</p><div class="button-row"><a class="button" href={href('zh')}>返回中文首页 →</a><a class="text-link" href={href('en')}>English home →</a></div></section></Layout>

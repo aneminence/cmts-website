@@ -1,0 +1,42 @@
+---
+import { tr, T, href, withBase } from '../data/site';
+import Icon from './Icon.astro';
+const { kind = 'host', lang = 'zh', compact = false } = Astro.props;
+const label = (zh,en) => tr(T(zh,en),lang);
+---
+<div class:list={['artwork',`art-${kind}`,{compact}]}>
+ {kind === 'host' && <>
+   <img class="host-render" src={withBase('images/host-concept-transparent.png')} alt={label('CMTS 测试设备套装概念设计，非最终产品','CMTS test equipment concept, not a final product')} loading={compact ? 'lazy' : 'eager'} width="1448" height="1086"/>
+   <span class="art-caption">{label('产品概念设计 · 非最终外观与配置','Product concept · Not final design or configuration')}</span>
+ </>}
+ {(kind === 'phone' || kind === 'portable') && <>
+   <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+   {kind === 'portable' && <div class="gnss-module"><span class="mono">GNSS</span><Icon name="signal" size={40}/><span>{label('外接数据模块','External data module')}</span><small>{label('方案示意','Concept diagram')}</small></div>}
+   {kind === 'phone' && <div class="phone-screen phone-back"><img src={withBase('images/android-attitude.png')} alt={label('Android 姿态界面实拍','Actual Android attitude screen')} loading="lazy" width="1080" height="2316"/></div>}
+   <div class="phone-screen phone-front"><div class="phone-camera"></div><img src={withBase('images/android-home.png')} alt={label('CMTS Android 地图与仪表界面实拍','Actual CMTS Android map and instruments screen')} loading={compact ? 'lazy' : 'eager'} width="1080" height="2316"/></div>
+   <span class="art-caption">{kind === 'portable' ? label('组合方案示意 · 手机界面实拍','System concept · Actual phone screenshot') : label('Android 界面实拍 · 非实车成绩','Actual Android UI · Not vehicle test results')}</span>
+ </>}
+ {(kind === 'desktop' || kind === 'chart') && <>
+   <div class="workstation">
+    <div class="window-top"><span class="window-dots">● ● ●</span><span>CMTS / {kind === 'chart' ? 'ANALYSIS' : 'WORKSPACE'}</span><span class="small-dot"></span></div>
+    <div class="workstation-body">
+     <div class="mini-sidebar"><Icon name="grid"/><Icon name="chart"/><Icon name="signal"/><Icon name="download"/></div>
+     <div class="mock-panels">
+      <div class="mock-panel"><span>TRACK MAP</span><svg viewBox="0 0 260 150" aria-hidden="true"><path class="map-grid" d="M0 30h260M0 60h260M0 90h260M0 120h260M40 0v150M80 0v150M120 0v150M160 0v150M200 0v150M240 0v150"/><path class="track-outline" d="M53 96C20 82 39 30 78 36L201 35C247 39 218 69 188 72L145 79C128 82 155 105 125 120S87 105 53 96Z"/><path class="track-line" d="M53 96C20 82 39 30 78 36L201 35C247 39 218 69 188 72L145 79C128 82 155 105 125 120S87 105 53 96Z"/><circle cx="78" cy="36" r="5" fill="#e6b56e"/></svg></div>
+      <div class="mock-panel instruments"><span>CHANNELS</span><div><i></i>GNSS <b>—</b></div><div><i></i>IMU <b>—</b></div><div><i></i>VELOCITY <b>—</b></div><small>{label('示意布局','Illustrative layout')}</small></div>
+      <div class="mock-panel plot-panel"><span>CURVES <i>TIME / DISTANCE</i></span><svg viewBox="0 0 480 110" aria-hidden="true"><path class="map-grid" d="M0 25h480M0 50h480M0 75h480M60 0v110M120 0v110M180 0v110M240 0v110M300 0v110M360 0v110M420 0v110"/><path d="M0 90C35 90 40 50 70 59S100 83 135 55 180 14 210 35 240 70 270 43 310 6 340 28 390 79 420 50 460 31 480 36" stroke="#e6b56e"/><path d="M0 94C35 94 40 64 70 67S100 89 135 66 180 29 210 44 240 81 270 55 310 17 340 40 390 90 420 65 460 42 480 47" stroke="#b5a990"/></svg></div>
+     </div>
+    </div>
+   </div><div class="monitor-stand"></div>
+   <span class="art-caption">{label('Windows 工作台示意 · 非实际软件截图','Windows workspace illustration · Not an actual screenshot')}</span>
+ </>}
+ {kind === 'flow' && <div class="flow-art">
+   <div class="flow-ring"></div>
+   <a class="flow-node source" href={href(lang,'hardware/portable')}><Icon name="signal" size={28}/><b>GNSS / IMU</b><span>{label('采集','Acquire')}</span></a>
+   <span class="flow-connector connector-a" aria-hidden="true"></span>
+   <a class="flow-node center" href={href(lang,'software/android')}><img src={withBase('images/cmts-icon.png')} alt="CMTS" width="60" height="60"/><b>CMTS</b><span>{label('连接与记录','Connect & record')}</span></a>
+   <span class="flow-connector connector-b" aria-hidden="true"></span>
+   <a class="flow-node destination" href={href(lang,'software/windows')}><Icon name="desktop" size={28}/><b>WINDOWS</b><span>{label('查看与分析','Inspect & analyze')}</span></a>
+   <span class="art-caption">{label('系统角色示意 · 点击查看相关产品','System roles · Select a product to explore')}</span>
+ </div>}
+</div>

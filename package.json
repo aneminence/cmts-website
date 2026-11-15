@@ -1,0 +1,17 @@
+{
+  "name": "cmts-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/astro.mjs dev --host 127.0.0.1 --port 4321",
+    "build": "node scripts/astro.mjs build",
+    "preview": "node scripts/astro.mjs preview --host 127.0.0.1 --port 4321",
+    "check:links": "node scripts/check-links.mjs",
+    "test": "node --test scripts/releases.test.mjs",
+    "check:browser": "node scripts/verify-browser.mjs",
+    "check:deployment": "node scripts/verify-deployment.mjs"
+  },
+  "dependencies": { "astro": "7.4.12" },
+  "devDependencies": { "playwright": "1.65.1" }
+}

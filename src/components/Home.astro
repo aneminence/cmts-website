@@ -1,0 +1,42 @@
+---
+import {tr,T,href,getPage} from '../data/site';
+import Artwork from './Artwork.astro';
+import Icon from './Icon.astro';
+const {lang='zh'}=Astro.props; const l=(zh,en)=>tr(T(zh,en),lang);
+---
+<section class="home-hero">
+ <div class="hero-texture" aria-hidden="true"></div>
+ <div class="container home-hero-grid">
+  <div class="hero-copy"><div class="eyebrow"><span class="gold-line"></span>CONNECTED VEHICLE TESTING</div>
+   <h1>{l('从路测采集，','From the road.')}<br/><em>{l('到性能洞察。','To a clearer picture.')}</em></h1>
+   <p>{l('连接移动采集、车载硬件与桌面分析。CMTS 让每一段轨迹、每一组数据，都成为理解车辆表现的依据。','Connect mobile acquisition, vehicle hardware and desktop analysis. Make every trajectory and every measurement part of understanding your vehicle.')}</p>
+   <div class="button-row"><a class="button" href={href(lang,'software')}>{l('探索 CMTS 软件','Explore the software')}<Icon name="arrow"/></a><a class="text-link" href={href(lang,'hardware')}>{l('了解硬件方案','Discover the hardware')}<Icon name="arrow" size={17}/></a></div>
+   <div class="hero-meta"><span><i class="live-dot"></i>{l('Windows / Android 测试版已开放','Windows / Android test builds available')}</span><a href={href(lang,'resources/downloads')}>{l('前往下载','Get the builds')} ↗</a></div>
+  </div>
+  <div class="hero-product"><span class="hero-product-index mono">CMTS / SYSTEM 01</span><Artwork kind="host" lang={lang}/></div>
+ </div>
+ <div class="container process-strip">
+  <a href={href(lang,'software/features/acquisition')}><span class="mono">01</span><div><strong>{l('采集真实数据','Capture real data')}</strong><small>ACQUIRE</small></div><Icon name="arrow"/></a>
+  <a href={href(lang,'solutions/wireless-telemetry')}><span class="mono">02</span><div><strong>{l('连接测试现场','Connect the field')}</strong><small>CONNECT</small></div><Icon name="arrow"/></a>
+  <a href={href(lang,'software/features/analysis')}><span class="mono">03</span><div><strong>{l('理解车辆表现','Understand performance')}</strong><small>ANALYZE</small></div><Icon name="arrow"/></a>
+ </div>
+</section>
+<section class="section container" id="ecosystem">
+ <div class="section-heading"><div><p class="eyebrow">THE CMTS ECOSYSTEM</p><h2>{l('各自专注，彼此贯通。','Focused tools. Connected workflows.')}</h2></div><p>{l('从随身手机到专用主机，选择适合你的测试方式。','From the phone in your pocket to a dedicated host. Find the setup that fits your work.')}</p></div>
+ <div class="product-grid">
+  <a class="product-tile software-tile" href={href(lang,'software/windows')}><div class="tile-copy"><span class="eyebrow">DESKTOP / WINDOWS</span><h3>CMTS Windows</h3><p>{l('把曲线、轨迹和测试结果，放在同一个工作台。','Plots, trajectories and test results. One workspace.')}</p></div><Artwork kind="desktop" lang={lang} compact/><span class="tile-link">{l('探索桌面分析','Explore desktop analysis')}<Icon name="arrow"/></span></a>
+  <a class="product-tile mobile-tile" href={href(lang,'software/android')}><div class="tile-copy"><span class="eyebrow">MOBILE / ANDROID</span><h3>CMTS Android</h3><p>{l('采集、记录、回放，随身完成。','Capture, record and replay. Wherever you test.')}</p></div><Artwork kind="phone" lang={lang} compact/><span class="tile-link">{l('探索移动采集','Explore mobile acquisition')}<Icon name="arrow"/></span></a>
+  <a class="product-tile hardware-tile" href={href(lang,'hardware/host')}><div class="tile-copy"><span class="eyebrow">DEDICATED HOST</span><h3>{l('独立车载主机','Dedicated vehicle host')}</h3><p>{l('设备内计算与记录，为专用测试逐步产品化。','On-device computing and recording, being developed for dedicated testing.')}</p><span class="status">{l('样机 · 产品化中','Prototype · In development')}</span></div><Icon name="chip" size={88}/><span class="tile-link">{l('了解 CMTS Host','Explore CMTS Host')}<Icon name="arrow"/></span></a>
+  <a class="product-tile portable-tile" href={href(lang,'hardware/portable')}><div class="tile-copy"><span class="eyebrow">PHONE + GNSS</span><h3>{l('手机便携方案','The portable route')}</h3><p>{l('计算交给自用手机，数据来自外接高频 GNSS。','Your phone handles the computing. External high-rate GNSS supplies the data.')}</p><span class="status">{l('产品规划','Product roadmap')}</span></div><Icon name="signal" size={88}/><span class="tile-link">{l('了解便携方案','Explore portable GNSS')}<Icon name="arrow"/></span></a>
+ </div>
+</section>
+<section class="solutions-section"><div class="container section">
+ <div class="section-heading"><div><p class="eyebrow">BUILT AROUND YOUR TEST</p><h2>{l('从任务出发，找到组合。','Find a setup for your test.')}</h2></div><a class="text-link" href={href(lang,'solutions')}>{l('全部解决方案','All solutions')}<Icon name="arrow"/></a></div>
+ <div class="solution-list">{[
+ ['portable-testing','01',l('便携路测','Portable road testing'),l('手机采集与现场检查','Mobile acquisition and field checks'),'phone'],
+ ['vehicle-testing','02',l('车辆性能测试','Vehicle performance'),l('加速、制动与轨迹对比','Acceleration, braking and trajectory comparisons'),'chart'],
+ ['wireless-telemetry','03',l('无线遥测与协同','Wireless collaboration'),l('把现场数据带到分析端','Bring field data to the analysis side'),'signal'],
+ ['cross-platform','04',l('跨平台数据分析','Cross-platform analysis'),l('贯通 Android 与 Windows','Connect Android with Windows'),'desktop']
+ ].map(([slug,n,title,desc,icon])=><a href={href(lang,`solutions/${slug}`)}><span class="mono">{n}</span><Icon name={icon} size={25}/><h3>{title}</h3><p>{desc}</p><Icon name="arrow"/></a>)}</div>
+</div></section>
+<section class="container cta-section"><div><p class="eyebrow">YOUR NEXT TEST STARTS HERE</p><h2>{l('先体验软件，再构建你的体系。','Try the software. Build your setup.')}</h2><p>{l('公开测试版本、入门指南与清晰的产品路线，从这里开始。','Public test builds, a practical quick start and a clear product roadmap.')}</p></div><a class="button" href={href(lang,'resources/downloads')}>{l('前往下载中心','Visit downloads')}<Icon name="download"/></a></section>

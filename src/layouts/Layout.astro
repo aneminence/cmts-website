@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import {tr,T,href,withBase,nav,pages,pageName,getPage} from '../data/site';
+import Icon from '../components/Icon.astro';
+const {page,lang='zh',noindex=false} = Astro.props;
+const l=(zh,en)=>tr(T(zh,en),lang);
+const current=page.slug.split('/')[0];
+const searchData = pages.filter(p=>p.slug).map(p=>({title:tr(pageName(p),lang),description:tr(p.short||p.description,lang),url:href(lang,p.slug)}));
+---
+<!doctype html>
+<html lang={lang==='zh'?'zh-CN':'en'} style={{'--hero-texture-url': `url("${withBase('images/gold-flow.png')}")`}}>
+ <head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{page.slug ? `${tr(pageName(page),lang)} — CMTS` : 'CMTS — Chassis Master Test Suite'}</title>
+  <meta name="description" content={tr(page.description,lang)}/><meta name="theme-color" content="#080705"/>
+  <meta property="og:title" content={`${tr(pageName(page),lang)} — CMTS`}/><meta property="og:description" content={tr(page.description,lang)}/><meta property="og:type" content="website"/>
+  {!noindex&&<><link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/><meta property="og:url" content={new URL(Astro.url.pathname,Astro.site).href}/></>}
+  <meta property="og:image" content={new URL(withBase('images/host-concept.png'),Astro.site).href}/><meta name="twitter:card" content="summary_large_image"/>
+  <link rel="icon" type="image/png" href={withBase('images/cmts-icon.png')}/>
+  {!noindex&&<><link rel="alternate" hreflang="zh-CN" href={new URL(href('zh',page.slug),Astro.site)}/><link rel="alternate" hreflang="en" href={new URL(href('en',page.slug),Astro.site)}/></>}
+  {noindex&&<meta name="robots" content="noindex"/>}
+ </head>
+ <body>
+  <a class="skip-link" href="#main">{l('跳转到主要内容','Skip to main content')}</a>
+  <header class="site-header">
+   <div class="header-inner">
+    <a href={href(lang)} class="brand" aria-label="CMTS Home"><img src={withBase('images/cmts-icon.png')} alt="" width="38" height="38"/><span>CMTS<small>CHASSIS MASTER TEST SUITE</small></span></a>
+    <nav id="primary-nav" aria-label={l('主导航','Main navigation')}>
+     {nav.map(([slug,name])=><a href={href(lang,slug)} class:list={{active:current===slug}} aria-current={page.slug===slug?'page':undefined}>{tr(name,lang)}</a>)}
+    </nav>
+    <div class="header-actions">
+     <button class="icon-button search-open" aria-label={l('搜索网站','Search website')} title={l('搜索网站','Search website')}><Icon name="search" size={19}/></button>
+     <a class="lang-switch" href={href(lang==='zh'?'en':'zh',noindex?'':page.slug)} lang={lang==='zh'?'en':'zh-CN'} aria-label={l('Switch to English','切换至中文')}>{lang==='zh'?'EN':'中文'}</a>
+     <a class="button button-small header-download" href={href(lang,'resources/downloads')}>{l('下载软件','Download')}<Icon name="download" size={15}/></a>
+     <button class="icon-button menu-toggle" aria-label={l('展开导航','Open navigation')} aria-expanded="false" aria-controls="primary-nav"><Icon name="menu"/></button>
+    </div>
+   </div>
+  </header>
+  <main id="main"><slot/></main>
+  <footer class="site-footer">
+   <div class="container footer-grid">
+    <div class="footer-brand"><a class="brand" href={href(lang)}><img src={withBase('images/cmts-icon.png')} alt="" width="40" height="40"/><span>CMTS<small>CHASSIS MASTER TEST SUITE</small></span></a><p>{l('采集真实数据，理解车辆表现。','Capture real data. Understand vehicle performance.')}</p><span class="mono">DRIVE DATA. VALIDATE PERFORMANCE.</span></div>
+    {nav.filter(([s])=>['software','hardware','resources'].includes(s)).map(([slug,name])=><div class="footer-links"><h2>{tr(name,lang)}</h2>{getPage(slug).children.slice(0,3).map(s=><a href={href(lang,s)}>{tr(pageName(getPage(s)),lang)}</a>)}</div>)}
+   </div>
+   <div class="container footer-base"><span>© {new Date().getFullYear()} CMTS · Chassis Master Test Suite</span><div><a href={href(lang,'technology/roadmap')}>{l('产品进展','Product roadmap')}</a><a href={href(lang,'contact')}>{l('联系与咨询','Contact')}</a><a href={href(lang,'resources/faq')}>FAQ</a></div><span>{l('为每一次测试，提供更清晰的视角。','A clearer perspective on every test.')}</span></div>
+  </footer>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+   <div class="search-heading"><h2 id="search-title">{l('探索 CMTS','Explore CMTS')}</h2><button class="icon-button dialog-close" aria-label={l('关闭搜索','Close search')}><Icon name="close"/></button></div>
+   <label class="search-input-wrap"><Icon name="search"/><input id="site-search" type="search" placeholder={l('搜索产品、功能或解决方案…','Search products, features or solutions…')} aria-label={l('搜索内容','Search content')} autocomplete="off"/></label>
+   <p class="search-count" aria-live="polite"></p><div id="search-results"></div>
+   <script id="search-data" type="application/json" set:html={JSON.stringify(searchData).replace(/</g,'\\u003c')}/>
+  </dialog>
+  <dialog id="image-dialog" class="image-dialog" aria-label={l('查看软件截图','View software screenshot')}><button class="icon-button image-close" aria-label={l('关闭图片','Close image')}><Icon name="close"/></button><img alt=""/><p></p></dialog>
+  <script>
+   const zh=document.documentElement.lang==='zh-CN';
+   const menu=document.querySelector('.menu-toggle');
+   menu?.addEventListener('click',()=>{const expanded=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!expanded));menu.setAttribute('aria-label',zh?(expanded?'展开导航':'收起导航'):(expanded?'Open navigation':'Close navigation'));document.querySelector('.site-header')?.classList.toggle('menu-open',!expanded)});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const dialog=document.querySelector('dialog[open]') as HTMLDialogElement|null;if(dialog){e.preventDefault();dialog.close()}menu?.setAttribute('aria-expanded','false');menu?.setAttribute('aria-label',zh?'展开导航':'Open navigation');document.querySelector('.site-header')?.classList.remove('menu-open')}});
+   const search=document.querySelector('#search-dialog') as HTMLDialogElement;
+   const input=document.querySelector('#site-search') as HTMLInputElement;
+   const data=JSON.parse(document.querySelector('#search-data')?.textContent||'[]');
+   const render=()=>{const q=input.value.trim().toLocaleLowerCase();const found=data.filter((p:any)=>(p.title+' '+p.description).toLocaleLowerCase().includes(q));const output=document.querySelector('#search-results')!;output.replaceChildren();document.querySelector('.search-count')!.textContent=zh?`${found.length} 个相关页面`:`${found.length} pages found`;if(!found.length){const p=document.createElement('p');p.className='search-empty';p.textContent=zh?'没有找到相关页面。试试“GNSS”“Android”或“分析”。':'No matching pages. Try “GNSS”, “Android” or “analysis”.';output.append(p)}found.forEach((p:any)=>{const a=document.createElement('a');a.href=p.url;const title=document.createElement('strong');title.textContent=p.title;const desc=document.createElement('span');desc.textContent=p.description;a.append(title,desc);output.append(a)})};
+   document.querySelector('.search-open')?.addEventListener('click',()=>{search.showModal();render();input.focus()});
+   document.querySelector('.dialog-close')?.addEventListener('click',()=>search.close());input?.addEventListener('input',render);
+   for(const dialog of document.querySelectorAll('dialog'))dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();const ev=e as MouseEvent;if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close()}});
+   const lightbox=document.querySelector('#image-dialog') as HTMLDialogElement;
+   document.querySelectorAll('[data-image]').forEach(el=>el.addEventListener('click',()=>{const img=lightbox.querySelector('img')!;img.src=el.getAttribute('data-image')!;img.alt=el.getAttribute('data-caption')||'';lightbox.querySelector('p')!.textContent=img.alt;lightbox.showModal()}));
+   document.querySelector('.image-close')?.addEventListener('click',()=>lightbox.close());
+  </script>
+ </body>
+</html>

@@ -1,0 +1,9 @@
+---
+import {pages} from '../../data/site';
+import Layout from '../../layouts/Layout.astro';
+import Home from '../../components/Home.astro';
+import ContentPage from '../../components/ContentPage.astro';
+export function getStaticPaths(){return ['zh','en'].flatMap(lang=>pages.map(page=>({params:{lang,slug:page.slug||undefined},props:{lang,page}})));}
+const {lang,page}=Astro.props;
+---
+<Layout page={page} lang={lang}>{page.type==='home'?<Home lang={lang}/>:<ContentPage page={page} lang={lang}/>}</Layout>

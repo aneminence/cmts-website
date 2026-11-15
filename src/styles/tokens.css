@@ -1,0 +1,21 @@
+/* CMTS-VI-2026-blackgold/tokens.json: authoritative website palette.
+   Backgrounds and neutral tones must not acquire an olive/green hue. */
+:root {
+  color-scheme: dark;
+  --bg: #080705;
+  --surface: #12110f;
+  --surface-2: #1a1916;
+  --gold: #e6b56e;
+  --gold-light: #fbe6ac;
+  --gold-deep: #ae844b;
+  --gold-rim: #d5ba80;
+  --bronze: #6a4724;
+  --silver: #b5a990;
+  --text: #f5f2ee;
+  --muted: #b5a990;
+  --muted-soft: #a1988b;
+  --line: #2a2722;
+  --line-strong: #51483b;
+  --max: 1240px;
+  --font: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif;
+}
