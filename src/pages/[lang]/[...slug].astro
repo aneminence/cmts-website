@@ -1,9 +1,15 @@
 ---
+import {readFile} from 'node:fs/promises';
 import {pages} from '../../data/site';
 import Layout from '../../layouts/Layout.astro';
 import Home from '../../components/Home.astro';
 import ContentPage from '../../components/ContentPage.astro';
 export function getStaticPaths(){return ['zh','en'].flatMap(lang=>pages.map(page=>({params:{lang,slug:page.slug||undefined},props:{lang,page}})));}
 const {lang,page}=Astro.props;
+if (page.slug === 'technology/architecture') {
+  const viewer = await readFile('public/architecture/index.html', 'utf8');
+  const html = viewer.replaceAll('data-site-link href="../zh/', 'data-site-link href="../../');
+  return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
 ---
 <Layout page={page} lang={lang}>{page.type==='home'?<Home lang={lang}/>:<ContentPage page={page} lang={lang}/>}</Layout>
