@@ -27,7 +27,6 @@ const searchData = pages.filter(p=>p.slug).map(p=>({title:tr(pageName(p),lang),d
     <a href={href(lang)} class="brand" aria-label="CMTS Home"><img src={withBase('images/cmts-icon.png')} alt="" width="38" height="38"/><span>CMTS<small>CHASSIS MASTER TEST SUITE</small></span></a>
     <nav id="primary-nav" aria-label={l('主导航','Main navigation')}>
      {nav.map(([slug,name])=><a href={href(lang,slug)} class:list={{active:current===slug}} aria-current={page.slug===slug?'page':undefined}>{tr(name,lang)}</a>)}
-     <a href={withBase('architecture/')}>{l('技术架构','Architecture')}</a>
     </nav>
     <div class="header-actions">
      <button class="icon-button search-open" aria-label={l('搜索网站','Search website')} title={l('搜索网站','Search website')}><Icon name="search" size={19}/></button>

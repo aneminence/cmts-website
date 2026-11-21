@@ -13,6 +13,7 @@ const imageCaptions={ 'android-home.png':T('地图与仪表','Map & instruments'
 <section class:list={['container','page-hero',{'with-art':!!page.art,'hub-hero':isHub}]}>
  <div><p class="eyebrow">{page.eyebrow}</p><h1>{tr(page.title,lang)}</h1><p class="page-lead">{tr(page.description,lang)}</p>
   {page.status&&<span class:list={['status',page.status]}><i></i>{tr(statusLabels[page.status],lang)}</span>}
+  {['technology','technology/architecture'].includes(page.slug)&&<div class="button-row"><a class="button" href={withBase(lang==='en'?'architecture/?from=en':'architecture/')}>{l('打开交互式架构图','Open architecture explorer')}<Icon name="arrow"/></a></div>}
   {['software/windows','software/android'].includes(page.slug)&&<div class="button-row"><a class="button" href={href(lang,'resources/downloads')}>{l('下载测试版本','Get the test build')}<Icon name="download"/></a><a class="text-link" href={href(lang,'resources/getting-started')}>{l('快速开始','Quick start')}<Icon name="arrow"/></a></div>}
  </div>
  {page.art&&<Artwork kind={page.art} lang={lang}/>}
