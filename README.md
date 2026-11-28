@@ -4,6 +4,8 @@ Astro static multi-page site with 25 topics in Chinese and English (50 content p
 
 Public site: [CMTS](https://aneminence.github.io/cmts-website/). [中文](https://aneminence.github.io/cmts-website/zh/) · [English](https://aneminence.github.io/cmts-website/en/).
 
+Interactive system architecture under Technology: [中文](https://aneminence.github.io/cmts-website/zh/technology/architecture/) · [English site](https://aneminence.github.io/cmts-website/en/technology/architecture/).
+
 ## Run
 
 ```powershell
